@@ -15,21 +15,26 @@
 
 #define FMT_BLUE(x) ANSI_BLUE x ANSI_RESET
 
+int indent = 0;
+
 void print_entry(char * entry, char is_dir)
 {
+    for (int i =0;i<indent;i++)
+        putc(' ', stdout);
+
     if (is_dir)
     {
-        printf(FMT_BLUE("%s\n"), entry->d_name);
+        printf(FMT_BLUE("%s\n"), entry);
     }
     else
     {
-        printf("%s\n", entry->d_name);
+        printf("%s\n", entry);
     }
 }
 
-int search_dir(char *name)
+int search_dir(char *dir_name)
 {
-    DIR* dirp = opendir(name);
+    DIR* dirp = opendir(dir_name);
     if (dirp == NULL)
     {
         perror("opendir");
@@ -40,18 +45,25 @@ int search_dir(char *name)
     struct dirent * entry;
     while ((entry = readdir(dirp)) != NULL)
     {
-        if (strcmp(entry->d_name, "..") == 0) continue;
-        if (strcmp(entry->d_name, ".") == 0) continue;
+        char * entry_name = entry->d_name;
+        if (strcmp(entry_name, "..") == 0) continue;
+        if (strcmp(entry_name, ".") == 0) continue;
 
-        printf(FMT_BLUE("%s\n"), entry->d_name);
         if (entry->d_type == DT_DIR)
         {
-            char subdir[strlen(entry->d_name) + strlen(name) + 2];
-            sprintf(subdir, "%s/%s", name ,entry->d_name);
+            print_entry(entry_name, 1);
+            indent++;
+
+            char subdir[strlen(entry_name) + strlen(dir_name) + 2];
+            sprintf(subdir, "%s/%s", dir_name ,entry_name);
             search_dir(subdir);
         }
+        else
+            print_entry(entry_name, 0);
+
     }
 
+    indent--;
     closedir(dirp);
     return 0;
 }
