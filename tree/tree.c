@@ -38,7 +38,6 @@ int search_dir(char *dir_name)
     if (dirp == NULL)
     {
         perror("opendir");
-        exit(1);
         return -1;
     }
 
@@ -73,6 +72,7 @@ int main(int argc, char **argv)
     char *dir = ".";
     if (argc > 1)
         dir = argv[1];
+
 
     search_dir(dir);
     return 0;
