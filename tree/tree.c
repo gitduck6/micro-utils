@@ -15,12 +15,16 @@
 
 #define FMT_BLUE(x) ANSI_BLUE x ANSI_RESET
 
-int indent = 0;
+#define BRANCH_MID "\xE2\x94\x9C\xE2\x94\x80\xE2\x94\x80"
+#define BRANCH_PIPE "\xE2\x94\x82"
+
+int depth = 0;
 
 void print_entry(char * entry, char is_dir)
 {
-    for (int i =0;i<indent;i++)
-        putc(' ', stdout);
+    for (int i =0;i<depth;i++)
+        printf("%s   ", BRANCH_PIPE);
+    printf("%s", BRANCH_MID);
 
     if (is_dir)
     {
@@ -51,7 +55,7 @@ int search_dir(char *dir_name)
         if (entry->d_type == DT_DIR)
         {
             print_entry(entry_name, 1);
-            indent++;
+            depth++;
 
             char subdir[strlen(entry_name) + strlen(dir_name) + 2];
             sprintf(subdir, "%s/%s", dir_name ,entry_name);
@@ -62,7 +66,7 @@ int search_dir(char *dir_name)
 
     }
 
-    indent--;
+    depth--;
     closedir(dirp);
     return 0;
 }
