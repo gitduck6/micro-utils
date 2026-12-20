@@ -77,7 +77,7 @@ int main(int argc, char **argv)
     if (argc > 1)
         dir = argv[1];
 
-
+    printf("%s\n", dir);
     search_dir(dir);
     return 0;
 }
